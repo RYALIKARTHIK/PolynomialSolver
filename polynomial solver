@@ -1,0 +1,75 @@
+#include <bits/stdc++.h>
+using namespace std;
+
+// Convert base-N string to decimal as unsigned long long (limited size, for this example)
+unsigned long long baseToDecimalSmall(const string &value, int base) {
+    unsigned long long result = 0;
+    for (char c : value) {
+        int digit;
+        if (isdigit(c)) digit = c - '0';
+        else digit = tolower(c) - 'a' + 10;
+        result = result * base + digit;
+    }
+    return result;
+}
+
+// Lagrange interpolation to find constant term (polynomial evaluated at 0)
+// xs and ys must be size k
+long long lagrangeConstantTerm(const vector<int> &xs, const vector<long long> &ys) {
+    int k = xs.size();
+    long long constantTerm = 0;
+    for (int i = 0; i < k; i++) {
+        long long term = ys[i];
+        long long denom = 1;
+        for (int j = 0; j < k; j++) {
+            if (i != j)
+                denom *= (xs[i] - xs[j]);
+        }
+        long long numerator = 1;
+        for (int j = 0; j < k; j++) {
+            if (i != j)
+                numerator *= -xs[j];
+        }
+        term = term * numerator / denom;
+        constantTerm += term;
+    }
+    return constantTerm;
+}
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    // Example input roots from your code (you should parse JSON input as per assignment)
+    int n = 10, k = 7;
+    vector<pair<int, string>> inputs = {
+        {6,"13444211440455345511"},
+        {15,"aed7015a346d635"},
+        {15,"6aeeb69631c227c"},
+        {16,"e1b5e05623d881f"},
+        {8,"316034514573652620673"},
+        {3,"2122212201122002221120200210011020220200"},
+        {3,"20120221122211000100210021102001201112121"},
+        {6,"20220554335330240002224253"},
+        {12,"45153788322a1255483"},
+        {7,"1101613130313526312514143"}
+    };
+
+    // Convert each y-value from given base to decimal, assuming fits in long long here for example
+    vector<long long> ys;
+    vector<int> xs;
+    for (int i = 0; i < n; i++) {
+        long long val = baseToDecimalSmall(inputs[i].second, inputs[i].first);
+        xs.push_back(i + 1);          // x is index starting at 1
+        ys.push_back(val);
+    }
+
+    // Use first k points to find constant term
+    xs.resize(k);
+    ys.resize(k);
+
+    long long constantTerm = lagrangeConstantTerm(xs, ys);
+    cout << constantTerm << "\n";
+
+    return 0;
+}
